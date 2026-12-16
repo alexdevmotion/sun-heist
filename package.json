@@ -1,0 +1,37 @@
+{
+  "name": "sun-heist",
+  "version": "1.0.0",
+  "description": "",
+  "directories": {
+    "doc": "docs",
+    "test": "test"
+  },
+  "scripts": {
+    "test": "tsx --test test/*.test.ts",
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alexdevmotion/sun-heist.git"
+  },
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/alexdevmotion/sun-heist/issues"
+  },
+  "homepage": "https://github.com/alexdevmotion/sun-heist#readme",
+  "private": true,
+  "devDependencies": {
+    "@fontsource/alegreya": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@fontsource/cinzel": "^5.3.1",
+    "@napi-rs/canvas": "^1.2.1",
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "prettier": "^3.10.3",
+    "sharp": "^0.35.6",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4"
+  }
+}
