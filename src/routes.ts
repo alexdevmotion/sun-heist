@@ -113,7 +113,7 @@ export function makeRoute(level:number) {
       const x=760+i*725,y=350+Math.sin(i*1.69)*166
       for(let j=0;j<5;j++)item(x+58*j,y+Math.sin(j*.72)*38)
       if([4,11,17,25].includes(i))item(x+327,y,'letter')
-      if([7,14,21].includes(i)){flag(x,360);item(x+355,y,'heart')}
+      if([7,14,21].includes(i)){flag(x,360);item(x+227,y+26,'heart')}
       enemy(x+465,clampLane(y+30),'harpy',0)
       if(i>=5 && i%3!==0)enemy(x+640,clampLane(y>350?y-220:y+230),'harpy',0)
       if(i>1 && i%3!==1)hazards.push({x:x+150,y:y>359?190:532,w:80})
@@ -128,7 +128,7 @@ export function makeRoute(level:number) {
     for (const [i,t] of tiles.filter(t=>t.kind==='floor').entries()){
       if(i===0&&level===0)continue
       const x=t.x+t.w*.66
-      if(level===2){ornament(t.x+40,t.y,0,430);ornament(x,t.y,6,175)}
+      if(level===2){ornament(t.x+40,t.y,0,430);ornament(t.x+t.w-138,t.y,6,178)}
       else {
         ornament(x,t.y,i%2?0:2,315+i%3*77)
         ornament(x+110,t.y,i%3===0?4:1,i%3===0?85:225)

@@ -13,7 +13,7 @@ function hero(x:number,y:number,hp:number){
    dash:0,cool:0,swing:0,combo:0,chain:0,seq:0,run:0,land:0,fallThrough:0}
 }
 function boss(){
- return {x:956,y:394,hp:18,wait:2.6,turn:0,pattern:0,warning:0,stun:0,target:0,phase:1,seq:-1,rain:[] as number[],casting:0}
+ return {x:956,y:394,hp:24,wait:1.75,turn:0,pattern:0,warning:0,stun:0,wards:[] as {x:number,y:number}[],phase:1,seq:-1,rain:[] as number[],casting:0}
 }
 export class World{
  route
@@ -58,7 +58,7 @@ export class World{
  get stats():RecordEntry{return {time:this.time,hits:this.hits,coins:this.coins,letters:this.letters}}
  get missing(){return this.route.items.filter(i=>i.kind==='seal'&&!i.taken)}
  get goal(){return this.level===2?this.seals===3?'Reach the east gate':'Break the wax seals   '+this.seals+' / 3':stages[this.level].goal}
- get progress(){return this.arena?1-this.boss.hp/18:this.flight?this.cam/(this.route.length-W):this.p.x/(this.route.length-165)}
+ get progress(){return this.arena?1-this.boss.hp/24:this.flight?this.cam/(this.route.length-W):this.p.x/(this.route.length-165)}
  respawn(){
    const f=this.route.flags[this.checkpoint]
    const x=f?.x??(this.level===1?334:222)
@@ -67,7 +67,7 @@ export class World{
    if(!this.flight)this.p.ground=this.route.tiles.find(t=>t.kind==='floor'&&x>=t.x&&x<t.x+t.w)??null
    this.owl={x:x-83,y:y-135}
    this.cam=clamp(x-365,0,this.route.length-W)
-   this.chase=x-470
+   this.chase=x-357
    this.boss=boss()
    this.bolts=[]
    this.particles=[]
@@ -137,7 +137,7 @@ export class World{
      if(near(p.x-h.x-h.w/2,p.y-(this.flight?44:23)-h.y,h.w/2+12,this.flight?53:29))this.hurt()
    }
    if(this.level===1){
-     this.chase=Math.max(this.chase+(this.assist?204:316)*dt,p.x-510)
+     this.chase=Math.max(this.chase+(this.assist?204:316)*dt,p.x-378+Math.sin(this.time*1.52)*44)
      if(this.chase>p.x-95)this.hurt(true)
    }
    if(!this.flight&&!this.arena){
@@ -251,9 +251,9 @@ export class World{
      }else e.x-=56*dt
      if(bird){
        e.y=e.base+Math.sin(this.time*3+e.id)*42
-       if(e.wait<=0&&abs(p.x-e.x)<795&&(!this.flight||p.x+155<e.x)){
-         this.aim(e.x,e.y-40,0,this.flight?326:270)
-         e.wait=this.flight?2.45:2.2
+       if(e.wait<=0&&abs(p.x-e.x)<(this.flight?670:795)&&(!this.flight||p.x+155<e.x)){
+         this.aim(e.x,e.y-40,0,this.flight?293:270)
+         e.wait=this.flight?3.5:2.2
        }
      }
    }
@@ -267,7 +267,7 @@ export class World{
  }
  private damage(e:Enemy,amount:number){
    e.hp-=amount;e.stun=.38
-   this.cues.push('hit');this.impact(this.flight?2:5)
+   this.cues.push('hit');this.impact(this.flight?1:5)
    this.burst(e.x,e.y-46,'#ffb534',16,252);this.ring(e.x,e.y-45,72)
    if(e.hp<=0){this.kills++;this.burst(e.x,e.y-46,'#ffefe5',9,210,'dust')}
  }
@@ -288,6 +288,10 @@ export class World{
          this.damage(e,1);return false
        }
      }else{
+       if(b.kind==='tax'&&this.flight){
+         const counter=this.bolts.find(a=>a.kind==='sun'&&near(b.x-a.x,b.y-a.y,30,30))
+         if(counter){this.burst(b.x,b.y,'#fff0ad',5);return false}
+       }
        if(b.kind==='tax'&&!this.flight&&p.swing>0&&near(p.x-b.x,p.y-49-b.y,114,89)){
          this.burst(b.x,b.y,'#fff2a1');this.cues.push('hit');return false
        }
@@ -300,15 +304,33 @@ export class World{
    const b=this.boss,p=this.p
    b.stun-=dt;b.casting-=dt
    const dx=b.x-p.x,dy=b.y-p.y+52
-   if(b.stun<=0&&b.seq!==p.seq&&near(dx,dy,206,173)&&
+   const shield=b.wards.length>0
+   if(shield){
+     b.wards=b.wards.filter(ward=>{
+       if(!near(ward.x-p.x,ward.y-p.y+52,111,102)||!(p.swing>0||p.dash>0))return true
+       this.cues.push('seal')
+       this.burst(ward.x,ward.y,'#ff5531',24,320);this.ring(ward.x,ward.y,124)
+       this.impact(5);return false
+     })
+     if(!b.wards.length){
+       b.wait=.43;b.warning=0;b.stun=.38;this.pop('Liability shield revoked',1.25)
+       this.ring(b.x,b.y,250,'#78fff0');this.cues.push('boom')
+     }
+   }
+   if(!shield&&b.stun<=0&&b.seq!==p.seq&&near(dx,dy,206,173)&&
       ((p.swing>.028&&p.swing<.265&&dx*p.dir>=-88)||p.dash>0)){
-     b.seq=p.seq;b.stun=.275;b.hp-=p.dash>0||p.combo===2?2:1
+     b.seq=p.seq;b.stun=.405;b.hp=Math.max(24-8*b.phase,b.hp-(p.dash>0||p.combo===2?2:1))
      this.impact(8);this.cues.push('hit');this.burst(b.x-Math.sign(dx)*70,b.y,'#ffe897',22,327)
      this.ring(b.x,b.y,142)
      if(b.hp<=0){b.hp=0;this.finish();return}
-     if(b.hp<=9&&b.phase===1){
-       b.phase=2;this.pop('“That was my performance bonus!”',2)
-       b.wait=.74;b.turn=2
+     if(b.hp===24-8*b.phase){
+       b.phase++
+       b.wards=[{x:286,y:360},{x:994,y:360}]
+       if(b.phase===3)b.wards.push({x:640,y:543})
+       this.pop(b.phase===2?'“I am a limited liability deity!”':'“Get Legal on the line!”',1.75)
+       this.bolts=[]
+       b.wait=.7;b.warning=0;b.casting=0;b.turn=b.phase===2?1:2
+       this.cues.push('charge');this.ring(b.x,b.y,214)
      }
    }
    if(b.warning>0){
@@ -316,28 +338,28 @@ export class World{
      if(b.warning<=0){
        b.casting=.64
        if(b.pattern===0){
-         for(let j=-2;j<=2;j++)this.aim(b.x,b.y-46,j*.34,b.phase===1?350:435)
+         for(let j=-2;j<=2;j++)this.aim(b.x,b.y-46,j*.34,b.phase===1?350:406)
          this.cues.push('cast')
        }else if(b.pattern===1){
          for(const d of [-1,1])this.bolt(b.x,564,550*d,0,35,'wave')
          this.cues.push('boom');this.impact(6)
        }else{
-         for(const x of b.rain)this.bolt(x,-30,0,694,31,'rain')
+         for(const x of b.rain)this.bolt(x,-30,0,620,31,'rain')
          this.cues.push('cast')
        }
-       b.wait=b.phase===1?1.82:1.28
+       b.wait=b.phase===1?1.45:b.phase===2?1.13:.94
        b.turn++
      }
    }else if((b.wait-=dt)<=0){
      b.pattern=b.turn%3
-     b.warning=b.phase===1?1.05:.83
+     b.warning=b.phase===1?1.05:.91
      b.rain=Array.from({length:7},(_,i)=>p.x+228*(i-3)).filter(x=>x>0&&x<W)
-     b.target=Math.atan2(p.y-48-b.y,p.x-b.x)
+     
      this.cues.push('charge')
    }
    if(b.warning<=0&&b.casting<=0){
-     b.x=mix(b.x,[958,322,647,340,938,661][b.turn%6],.021)
-     b.y=mix(b.y,[404,411,262][b.turn%3]+Math.sin(this.time*2.9)*25,.046)
+     b.x=mix(b.x,b.wards.length?640:[958,322,647,340,938,661][b.turn%6],.021)
+     b.y=mix(b.y,b.wards.length?247:[401,373,256][b.turn%3]+Math.sin(this.time*2.9)*25,.046)
    }
  }
  private hurt(fatal=false){

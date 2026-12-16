@@ -1,15 +1,17 @@
 import { H,W,clamp } from './content'
 
-export const assetNames = ['cover','logo','port','gorge','library','sky','vault','dawn','runner','moves','sprites','ground','scenery'] as const
+export const assetNames = ['cover','logo','port','gorge','library','sky','vault','dawn','runner','moves','sprites','ground','scenery','details','faces'] as const
 export type Art = typeof assetNames[number]
 export type Collection = Record<Art, CanvasImageSource>
 export const gold='#ffcb59',bone='#fff3cf',ink='#061d25',red='#e43a20',aqua='#7be6d6'
 export const font='Barlow',display='Cinzel',body='Alegreya'
 export type Color = string|CanvasGradient
 export type Rect = [number,number,number,number]
-type Sheet = 'runner'|'moves'|'sprites'|'scenery'|'ground'
+type Sheet = 'runner'|'moves'|'sprites'|'scenery'|'ground'|'details'|'faces'
 // Crop to ink and keep the planted foot fixed across animation frames.
 const frames:Record<Sheet,Rect[]>={
+ details:[[0,32,445,392],[459,12,399,426],[860,45,483,369],[1341,39,433,397],[6,447,427,414],[435,515,407,284],[845,543,517,253],[1364,444,388,423]],
+ faces:[[0,9,443,431],[454,12,422,427],[892,8,426,428],[1374,7,389,433],[0,449,436,416],[451,514,368,343],[844,447,478,431],[1329,447,445,432]],
  runner:[
  [19,4,284,350],[384,4,286,350],[759,3,277,352],[1121,3,249,351],
  [22,369,281,341],[389,369,269,341],[748,369,286,333],[1104,369,338,333],

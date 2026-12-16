@@ -86,4 +86,4 @@ export function record(save:Save,i:number,current:RecordEntry){
   const best=save.best[i]??current
   save.best[i]={coins:Math.max(best.coins,current.coins),letters:best.letters|current.letters,time:Math.min(best.time,current.time),hits:Math.min(best.hits,current.hits)}
 }
-export const timeString=(t:number)=> Math.floor(t/60)+'∶'+String(Math.floor(t%60)).padStart(2,'0')
+export const timeString=(t:number)=> Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
