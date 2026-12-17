@@ -6,9 +6,9 @@ Olympus has put daylight on a subscription. If you cancel, you keep the moon. Wi
 
 Play as Kora, a courier returning one very unpopular invoice. Pip, a clockwork owl with a head for contract law, has your back.
 
-**[Download the offline game](https://github.com/alexdevmotion/sun-heist/releases/latest/download/Sun-Heist.html)** · **[Watch the 38-second trailer](https://github.com/alexdevmotion/sun-heist/releases/latest/download/Sun-Heist.mp4)**
+**[Play in your browser](https://alexdevmotion.github.io/sun-heist/)** · **[Download the offline game](https://github.com/alexdevmotion/sun-heist/releases/latest/download/Sun-Heist.html)** · **[Watch the 38-second trailer](https://github.com/alexdevmotion/sun-heist/releases/latest/download/Sun-Heist.mp4)**
 
-Open the downloaded HTML file in Chrome. The art, fonts, game and score are all inside. Sound starts on your first key press or tap. For phones, play in landscape.
+Select **Play in your browser** to start immediately, or open the downloaded HTML file in Chrome. The art, fonts, game and score are all inside. Sound starts on your first key press or tap. For phones, play in landscape.
 
 ## Controls
 
